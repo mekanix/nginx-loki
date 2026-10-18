@@ -418,6 +418,7 @@ impl WatchedFile {
                             parsed.set_geoip(
                                 &record.iso2,
                                 &record.iso3,
+                                record.country_name.as_deref(),
                                 record.city_name.as_deref(),
                                 record.latitude,
                                 record.longitude,

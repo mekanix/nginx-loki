@@ -248,8 +248,8 @@
       "options": {
         "basemap": {
           "config": {},
-          "name": "Layer 0",
-          "type": "default"
+          "name": "OpenStreetMap",
+          "type": "osm-standard"
         },
         "controls": {
           "mouseWheelZoom": true,
@@ -326,9 +326,9 @@
             "type": "loki",
             "uid": "${DS_LOKI}"
           },
-          "expr": "sum by (geoip_latitude, geoip_longitude, geoip_city_name, geoip_country_code) (count_over_time({filename=\"$filename\", host=\"$server\"} | json | geoip_latitude != \"\" | geoip_longitude != \"\" | __error__=\"\" [$__range]))",
+          "expr": "sum by (geoip_latitude, geoip_longitude, geoip_city_name, geoip_country_name) (count_over_time({filename=\"$filename\", host=\"$server\"} | json | geoip_latitude != \"\" | geoip_longitude != \"\" | __error__=\"\" [$__range]))",
           "instant": true,
-          "legendFormat": "{{geoip_city_name}} {{geoip_country_code}}",
+          "legendFormat": "{{geoip_city_name}} {{geoip_country_name}}",
           "queryType": "instant",
           "refId": "A"
         }
@@ -398,7 +398,7 @@
             "type": "loki",
             "uid": "${DS_LOKI}"
           },
-          "expr": "sort_desc(topk(10, sum by (remote_addr, geoip_country_code, geoip_city_name) (count_over_time({filename=\"$filename\", host=\"$server\"} | json | remote_addr != \"\" | geoip_city_name != \"\" | __error__=\"\" [$__range]))))",
+          "expr": "sort_desc(topk(10, sum by (remote_addr, geoip_country_name, geoip_city_name) (count_over_time({filename=\"$filename\", host=\"$server\"} | json | remote_addr != \"\" | geoip_city_name != \"\" | __error__=\"\" [$__range]))))",
           "instant": true,
           "legendFormat": "{{remote_addr}}",
           "queryType": "instant",
@@ -433,13 +433,13 @@
             },
             "indexByName": {
               "remote_addr": 0,
-              "geoip_country_code": 1,
+              "geoip_country_name": 1,
               "geoip_city_name": 2,
               "Value": 3,
               "Value #A": 3
             },
             "renameByName": {
-              "geoip_country_code": "Country",
+              "geoip_country_name": "Country",
               "geoip_city_name": "City",
               "Value": "Visits",
               "Value #A": "Visits"

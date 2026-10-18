@@ -21,6 +21,7 @@ impl ParsedLine {
         &mut self,
         country_code: &str,
         country_iso3: &str,
+        country_name: Option<&str>,
         city_name: Option<&str>,
         latitude: Option<f64>,
         longitude: Option<f64>,
@@ -33,6 +34,9 @@ impl ParsedLine {
         };
         object.insert("geoip_country_code".to_owned(), json!(country_code));
         object.insert("geoip_country_iso3".to_owned(), json!(country_iso3));
+        if let Some(country_name) = country_name {
+            object.insert("geoip_country_name".to_owned(), json!(country_name));
+        }
         if let Some(city_name) = city_name {
             object.insert("geoip_city_name".to_owned(), json!(city_name));
         }
@@ -119,6 +123,7 @@ fn parse_combined(line: &str) -> Result<ParsedLine, ParseError> {
         "request_time": 0.0,
         "geoip_country_code": "",
         "geoip_country_iso3": "",
+        "geoip_country_name": "",
         "geoip_city_name": "",
         "geoip_latitude": null,
         "geoip_longitude": null,
@@ -367,6 +372,7 @@ mod tests {
         parsed.set_geoip(
             "US",
             "USA",
+            Some("United States"),
             Some("Mountain View"),
             Some(37.386),
             Some(-122.0838),
@@ -374,6 +380,7 @@ mod tests {
         let value: Value = serde_json::from_str(&parsed.line).unwrap();
         assert_eq!(value["geoip_country_code"], "US");
         assert_eq!(value["geoip_country_iso3"], "USA");
+        assert_eq!(value["geoip_country_name"], "United States");
         assert_eq!(value["geoip_city_name"], "Mountain View");
         assert_eq!(value["geoip_latitude"], 37.386);
         assert_eq!(value["geoip_longitude"], -122.0838);

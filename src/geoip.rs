@@ -10,6 +10,7 @@ use crate::config::GeoIpConfig;
 pub struct GeoIpRecord {
     pub iso2: String,
     pub iso3: String,
+    pub country_name: Option<String>,
     pub city_name: Option<String>,
     pub latitude: Option<f64>,
     pub longitude: Option<f64>,
@@ -31,8 +32,14 @@ impl GeoIp {
     pub fn lookup(&self, addr: IpAddr) -> Option<GeoIpRecord> {
         match self.reader.lookup::<geoip2::City>(addr) {
             Ok(city) => {
-                let iso2 = city.country.and_then(|country| country.iso_code)?;
+                let country = city.country;
+                let iso2 = country.as_ref().and_then(|country| country.iso_code)?;
                 let iso3 = iso2_to_iso3(iso2)?;
+                let country_name = country
+                    .as_ref()
+                    .and_then(|country| country.names.as_ref())
+                    .and_then(|names| names.get("en").copied())
+                    .map(str::to_owned);
                 let city_name = city
                     .city
                     .and_then(|city| city.names)
@@ -45,6 +52,7 @@ impl GeoIp {
                 Some(GeoIpRecord {
                     iso2: iso2.to_owned(),
                     iso3: iso3.to_owned(),
+                    country_name,
                     city_name,
                     latitude,
                     longitude,

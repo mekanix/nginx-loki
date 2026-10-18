@@ -107,7 +107,8 @@ to Loki. For example, `301` and `302` redirects can be skipped so a redirect and
 its destination are not both counted as page hits.
 
 `[geoip]` is optional. Configure it with a MaxMind GeoLite2 City database.
-`leshnik` enriches JSON output with country fields plus `geoip_city_name`,
+`leshnik` enriches JSON output with English `geoip_country_name` and
+`geoip_city_name` fields, country codes, plus
 `geoip_latitude`, and `geoip_longitude`. The included Grafana Geomap panel uses
 latitude/longitude coordinates.
 
@@ -134,7 +135,7 @@ Combined log lines are sent to Loki as JSON, with the original raw line kept in
 the `message` field. The JSON includes aliases used by common nginx Loki
 dashboards, including `request_uri`, `http_referer`, `http_user_agent`,
 `request_method`, `server_protocol`, `request_time`, `geoip_country_code`,
-`geoip_country_iso3`, `geoip_city_name`, `geoip_latitude`, and
+`geoip_country_iso3`, `geoip_country_name`, `geoip_city_name`, `geoip_latitude`, and
 `geoip_longitude`.
 This makes fields available to LogQL with `| json`, for example:
 
